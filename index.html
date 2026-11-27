@@ -1,144 +1,647 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#115e59">
-  <title>Stowhive</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%20width=%22512%22%20height=%22512%22%3E%3Crect%20width=%22100%22%20height=%22100%22%20rx=%2222%22%20fill=%22%230f766e%22/%3E%3Cg%20transform=%22translate(50%2050)%20scale(1.12)%20translate(-50%20-50)%22%20stroke=%22%23fff%22%20stroke-width=%223.5%22%20stroke-linejoin=%22round%22%3E%3Cpolygon%20fill=%22rgba(255,255,255,0.35)%22%20points=%2232.68,40%2050,50%2050,70%2032.68,80%2015.36,70%2015.36,50%22/%3E%3Cpolygon%20fill=%22rgba(255,255,255,0.35)%22%20points=%2267.32,40%2084.64,50%2084.64,70%2067.32,80%2050,70%2050,50%22/%3E%3Cpolygon%20fill=%22%23fff%22%20points=%2250,10%2067.32,20%2067.32,40%2050,50%2032.68,40%2032.68,20%22/%3E%3C/g%3E%3Cg%20transform=%22translate(50%2050)%20scale(1.12)%20translate(-50%20-50)%22%3E%3Cpath%20d=%22M41%2030%20L47%2036%20L59%2023%22%20fill=%22none%22%20stroke=%22%230f766e%22%20stroke-width=%225%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/svg%3E">
-  <script>try{var t=localStorage.getItem('stowhive.theme');document.documentElement.dataset.theme=(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){}</script>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <!-- Splash screen (removed by app.js; CSS also hides it after a few seconds as a safety net) -->
-  <div id="splash" aria-hidden="true">
-    <div class="splash-inner">
-      <svg class="hex-svg" viewBox="0 0 100 100">
-        <polygon class="hex h2" points="32.68,40 50,50 50,70 32.68,80 15.36,70 15.36,50"/>
-        <polygon class="hex h3" points="67.32,40 84.64,50 84.64,70 67.32,80 50,70 50,50"/>
-        <polygon class="hex h1" points="50,10 67.32,20 67.32,40 50,50 32.68,40 32.68,20"/>
-        <path class="hex-tick" d="M41 30 L47 36 L59 23"/>
-      </svg>
-      <div class="splash-name">Stowhive</div>
-      <div class="splash-tag" data-i18n="Keep it. Renew it. Remember it.">Keep it. Renew it. Remember it.</div>
-    </div>
-  </div>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#123540">
+    <title>RT LorryLink</title>
 
-  <div id="app">
-    <!-- Global dashboard -->
-    <header class="top">
-      <div class="top-bar">
-        <h1><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true">
-            <polygon class="bm2" points="32.68,40 50,50 50,70 32.68,80 15.36,70 15.36,50"/>
-            <polygon class="bm2" points="67.32,40 84.64,50 84.64,70 67.32,80 50,70 50,50"/>
-            <polygon class="bm1" points="50,10 67.32,20 67.32,40 50,50 32.68,40 32.68,20"/>
-            <path class="bm-tick" d="M41 30 L47 36 L59 23"/>
-          </svg>Stowhive</h1>
-        <div class="top-right">
-          <span id="today-label"></span>
-          <button type="button" class="help-btn lang-btn" data-action="toggle-lang" aria-label="Language" title="Language / 语言"></button>
-          <button type="button" class="help-btn" data-action="toggle-theme" aria-label="Toggle dark mode"><span data-ic="moon"></span></button>
-          <button type="button" class="help-btn" data-action="account" aria-label="Account and settings" title="Account and settings"><span data-ic="user"></span></button>
+    <link rel="icon" type="image/png" href="RT.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <!-- Supabase JS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="app-body">
+
+    <header class="app-header">
+        <div class="brand">
+            <span class="brand-mark"><i class="ri-truck-line"></i></span>
+            <span class="brand-name">RT LorryLink</span>
         </div>
-      </div>
-      <div id="summary"></div>
+        <div class="header-actions">
+            <div id="lang-seg" class="lang-seg" translate="no" data-current="en">
+                <span aria-hidden="true">EN</span><span aria-hidden="true">BM</span>
+                <button id="lang-btn" type="button" class="btn" aria-label="Switch language / Tukar bahasa">BM</button>
+            </div>
+            <button id="logout-btn" class="btn btn-ghost btn-sm hidden"><i class="ri-logout-box-r-line"></i> Log out</button>
+        </div>
     </header>
 
-    <main>
-      <div id="today-tabs" class="subtabs today-tabs" style="display:none">
-        <button type="button" class="subtab active" data-action="tab" data-tab="home" data-i18n="Today">Today</button>
-        <button type="button" class="subtab" data-action="tab" data-tab="work" data-i18n="Daily Work">Daily Work</button>
-      </div>
-      <!-- Tab 1: Assets -->
-      <!-- Tab 0: Home -->
-      <section id="view-home" class="view active">
-        <div id="home"></div>
-      </section>
+    <main class="app-main" id="main-content">
 
-      <!-- Tab: Daily Work (things to check every day) -->
-      <section id="view-work" class="view">
-        <div id="work"></div>
-      </section>
-
-      <!-- Tab: Notes (memo) -->
-      <section id="view-notes" class="view">
-        <div id="notes"></div>
-      </section>
-
-      <!-- Tab: Daily budget -->
-      <section id="view-budget" class="view">
-        <div id="budget"></div>
-      </section>
-
-      <!-- Tab 1: Assets -->
-      <section id="view-assets" class="view">
-        <div id="help-assets"></div>
-        <div class="search-wrap">
-          <input id="asset-search" type="search" placeholder="Search item name or storage location..." data-i18n-ph="Search item name or storage location...">
+        <!-- VIEW: LOGIN -->
+        <div id="view-login" class="view view-center flex">
+            <div class="auth-wrap">
+                <div class="auth-head">
+                    <h2 class="auth-title">Sign in</h2>
+                    <p class="auth-sub">See today's loads and bids.</p>
+                </div>
+                <div class="panel">
+                    <form id="login-form" class="form-stack">
+                        <div class="field">
+                            <label class="label" for="login-email">Email address</label>
+                            <input type="email" id="login-email" class="input" autocomplete="email" required>
+                        </div>
+                        <div class="field">
+                            <label class="label" for="login-password">Password</label>
+                            <input type="password" id="login-password" class="input" autocomplete="current-password" required>
+                        </div>
+                        <div style="text-align:right">
+                            <button type="button" onclick="app.showView('forgotPassword')" class="link-btn" style="font-size:.8125rem">Forgot password?</button>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+                    </form>
+                </div>
+                <p class="auth-foot">New transporter? <button onclick="app.openRegister('transporter')" class="link-btn">Register as transporter</button></p>
+                <p class="auth-foot" style="margin-top:6px">Want to place a delivery order? <button onclick="app.openRegister('customer')" class="link-btn">Register as customer</button></p>
+            </div>
         </div>
-        <div id="asset-stats"></div>
-        <div id="asset-cats" class="chip-row"></div>
-        <div id="asset-filters" class="chip-row"></div>
-        <div id="asset-list" class="list"></div>
-      </section>
 
-      <!-- Tab 2: Renewals -->
-      <section id="view-renewals" class="view">
-        <div id="help-renewals"></div>
-        <div class="subtabs">
-          <button class="subtab active" data-action="rtab" data-rtab="subscription" data-i18n="Subscriptions">Subscriptions</button>
-          <button class="subtab" data-action="rtab" data-rtab="document" data-i18n="IDs & Renewals">IDs &amp; Renewals</button>
-          <button class="subtab" data-action="rtab" data-rtab="paylater" data-i18n="PayLater">PayLater</button>
+        <!-- VIEW: REGISTER (transporter or customer) -->
+        <div id="view-register" class="view view-center hidden">
+            <div class="auth-wrap">
+                <div class="auth-head">
+                    <h2 class="auth-title" id="reg-title">Register as transporter</h2>
+                    <p class="auth-sub" id="reg-sub">Create a transporter account to bid on loads. We'll email you a link to confirm your address.</p>
+                </div>
+                <div class="panel">
+                    <form id="register-form" class="form-stack">
+                        <input type="hidden" id="reg-role" value="transporter">
+                        <div class="field">
+                            <label class="label" for="reg-company">Company name</label>
+                            <input type="text" id="reg-company" class="input" autocomplete="organization" required>
+                        </div>
+                        <div class="field">
+                            <label class="label" for="reg-contact">Contact person</label>
+                            <input type="text" id="reg-contact" class="input" autocomplete="name" required>
+                        </div>
+                        <div class="field">
+                            <label class="label" for="reg-phone">Phone number</label>
+                            <input type="tel" id="reg-phone" class="input" autocomplete="tel" required>
+                        </div>
+                        <div class="field">
+                            <label class="label" for="reg-email">Email address</label>
+                            <input type="email" id="reg-email" class="input" autocomplete="email" required>
+                        </div>
+                        <div class="field">
+                            <label class="label" for="reg-password">Password</label>
+                            <input type="password" id="reg-password" class="input" autocomplete="new-password" required minlength="6">
+                            <span class="hint">At least 6 characters.</span>
+                        </div>
+                        <button type="submit" class="btn btn-go btn-block">Create account</button>
+                    </form>
+                </div>
+                <p class="auth-foot"><button onclick="app.showView('login')" class="link-btn">Back to log in</button></p>
+            </div>
         </div>
-        <div id="quick-wrap" class="quick"></div>
-        <div id="renew-stats" class="stats"></div>
-        <label class="check inline-check">
-          <input type="checkbox" id="show-archived"> <span data-i18n="Show archived / cancelled">Show archived / cancelled</span>
-        </label>
-        <div class="v-scroll">
-          <div id="sub-ana"></div>
-          <div id="renew-list" class="list"></div>
+
+        <!-- VIEW: FORGOT PASSWORD -->
+        <div id="view-forgot-password" class="view view-center hidden">
+            <div class="auth-wrap">
+                <div class="auth-head">
+                    <h2 class="auth-title">Reset your password</h2>
+                    <p class="auth-sub">Enter your email and we'll send you a link to set a new one.</p>
+                </div>
+                <div class="panel">
+                    <form id="forgot-password-form" class="form-stack">
+                        <div class="field">
+                            <label class="label" for="forgot-email">Email address</label>
+                            <input type="email" id="forgot-email" class="input" autocomplete="email" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Send reset link</button>
+                    </form>
+                </div>
+                <p class="auth-foot"><button onclick="app.showView('login')" class="link-btn">Back to log in</button></p>
+            </div>
         </div>
-      </section>
+
+        <!-- VIEW: RT DASHBOARD -->
+        <div id="view-rt-home" class="view hidden">
+            <div class="page-head">
+                <div>
+                    <h2 class="page-title">Active jobs</h2>
+                    <p class="page-sub">Review bids and award loads.</p>
+                </div>
+                <button onclick="app.showView('rtPostJob')" class="btn btn-primary btn-sm"><i class="ri-add-line"></i> Post job</button>
+            </div>
+            <!-- Search and date filter (filters the list already loaded; nothing is sent to the database) -->
+            <div class="filter-bar">
+                <div class="search-box">
+                    <i class="ri-search-line"></i>
+                    <input type="search" id="rt-search" class="input" placeholder="Search customer, location, item..." autocomplete="off" aria-label="Search jobs" oninput="app.applyJobFilter('rt')">
+                </div>
+                <!-- Delivery months (filled in from the loaded jobs) -->
+                <div id="rt-months" class="chips" aria-label="Filter by delivery month"></div>
+                <div class="filter-meta" data-idle-hide>
+                    <span class="hint" id="rt-count"></span>
+                    <button type="button" class="link-btn" id="rt-clear" style="font-size:.8125rem;display:none" onclick="app.clearJobFilter('rt')">Clear filters</button>
+                </div>
+            </div>
+            <!-- Container for dynamic RT jobs -->
+            <div id="rt-jobs-container" class="stack"></div>
+        </div>
+
+        <!-- VIEW: RT CUSTOMER REQUESTS (drafts waiting for review) -->
+        <div id="view-rt-requests" class="view hidden">
+            <div>
+                <h2 class="page-title">Customer requests</h2>
+                <p class="page-sub">Check each request and post it.</p>
+            </div>
+            <div id="rt-requests-container" class="stack"></div>
+        </div>
+
+        <!-- VIEW: RT HISTORY (archived jobs) -->
+        <div id="view-rt-history" class="view hidden">
+            <div>
+                <h2 class="page-title">History</h2>
+                <p class="page-sub">Completed jobs (the latest 200). Pick a delivery month to narrow down.</p>
+            </div>
+            <!-- Month buttons: this month first, older months after it. Search looks inside the chosen month. -->
+            <div class="filter-bar">
+                <div class="search-box">
+                    <i class="ri-search-line"></i>
+                    <input type="search" id="hist-search" class="input" placeholder="Search customer, location, item..." autocomplete="off" aria-label="Search jobs" oninput="app.applyJobFilter('hist')">
+                </div>
+                <div id="hist-months" class="chips" aria-label="Choose delivery month"></div>
+                <div class="filter-meta" data-idle-hide>
+                    <span class="hint" id="hist-count"></span>
+                    <button type="button" class="link-btn" id="hist-clear" style="font-size:.8125rem;display:none" onclick="app.clearJobFilter('hist')">Clear filters</button>
+                </div>
+            </div>
+            <div id="rt-history-container" class="stack"></div>
+        </div>
+
+        <!-- VIEW: RT TRANSPORTERS (per-transporter stats) -->
+        <div id="view-rt-transporters" class="view hidden">
+            <div>
+                <h2 class="page-title">Transporters</h2>
+                <p class="page-sub">Jobs, timing and pricing for each transporter.</p>
+            </div>
+            <div class="filter-bar">
+                <div class="search-box">
+                    <i class="ri-search-line"></i>
+                    <input type="search" id="tp-search" class="input" placeholder="Search name or area..." autocomplete="off" aria-label="Search transporters" oninput="app.renderTransporterStats()">
+                </div>
+                <div class="field">
+                    <label class="label" for="tp-month">Delivery month</label>
+                    <select id="tp-month" class="input" onchange="app.setTpMonth(this.value)"></select>
+                </div>
+                <div class="filter-meta">
+                    <span class="hint" id="tp-count"></span>
+                    <button type="button" id="tp-sort" class="btn btn-secondary btn-sm" onclick="app.toggleTpSort()"></button>
+                </div>
+                <span class="hint">On time means the DO was uploaded on or before the agreed delivery date. Taken back means you pressed Undo on a job that was awarded to them. The star score is the average of the optional ratings customers give after a delivery.</span>
+            </div>
+            <div id="rt-transporters-container" class="stack"></div>
+        </div>
+
+        <!-- VIEW: RT POST JOB -->
+        <div id="view-rt-post-job" class="view hidden">
+            <div class="back-row">
+                <button onclick="app.showView('rtHome')" class="back-btn" aria-label="Back to active jobs"><i class="ri-arrow-left-line"></i></button>
+                <h2 class="page-title">Post a job</h2>
+            </div>
+
+            <form id="post-job-form" class="panel form-stack" style="gap:20px">
+
+                <fieldset class="fieldset">
+                    <legend class="fieldset-title">Route</legend>
+                    <div class="field">
+                        <label class="label" for="job-source">Pickup location</label>
+                        <input type="text" id="job-source" placeholder="e.g. Petaling Jaya, SEL" class="input" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="job-source-link">Pickup map link (optional)</label>
+                        <input type="url" id="job-source-link" placeholder="https://maps.app.goo.gl/..." class="input">
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label class="label" for="job-source-pic">Pickup person in charge (optional)</label>
+                            <input type="text" id="job-source-pic" class="input" maxlength="80" placeholder="e.g. Mr Lim" autocomplete="off">
+                        </div>
+                        <div class="field">
+                            <label class="label" for="job-source-phone">Pickup contact number (optional)</label>
+                            <input type="tel" id="job-source-phone" class="input" inputmode="tel" minlength="7" maxlength="20" placeholder="012-345 6789" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="job-dest">Drop-off location</label>
+                        <input type="text" id="job-dest" placeholder="e.g. Johor Bahru, JHR" class="input" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="job-dest-link">Drop-off map link (optional)</label>
+                        <input type="url" id="job-dest-link" placeholder="https://maps.app.goo.gl/..." class="input">
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label class="label" for="job-dest-pic">Drop-off person in charge (optional)</label>
+                            <input type="text" id="job-dest-pic" class="input" maxlength="80" placeholder="e.g. Mr Lim" autocomplete="off">
+                        </div>
+                        <div class="field">
+                            <label class="label" for="job-dest-phone">Drop-off contact number (optional)</label>
+                            <input type="tel" id="job-dest-phone" class="input" inputmode="tel" minlength="7" maxlength="20" placeholder="012-345 6789" autocomplete="off">
+                        </div>
+                    </div>
+                    <!-- Extra drop-offs: empty (and invisible) unless the user adds one -->
+                    <div id="job-extra-stops" class="stack" style="gap:12px"></div>
+                    <button type="button" id="job-add-stop" class="btn btn-secondary btn-sm" style="align-self:flex-start" onclick="app.addStop('job')"><i class="ri-add-line"></i> Add another drop-off</button>
+                </fieldset>
+
+                <fieldset class="fieldset">
+                    <legend class="fieldset-title">Load</legend>
+                    <div class="field-row">
+                        <div class="field" style="flex:2">
+                            <label class="label" for="job-item">Item</label>
+                            <select id="job-item" class="input" required>
+                                <option value="Jumbo Bags">Jumbo Bags</option>
+                                <option value="Drums">Drums</option>
+                                <option value="Pallets">Pallets</option>
+                                <option value="Pails (25kg)">Pails (25kg)</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                        <div class="field" style="flex:1">
+                            <label class="label" for="job-qty">Quantity</label>
+                            <input type="number" id="job-qty" class="input" min="1" step="1" inputmode="numeric" required>
+                        </div>
+                    </div>
+                    <div class="field" id="job-item-other-wrap" style="display:none">
+                        <label class="label" for="job-item-other">Others (please specify)</label>
+                        <input type="text" id="job-item-other" class="input" maxlength="100" placeholder="e.g. IBC Tank, Steel Rolls">
+                    </div>
+                    <label class="check" for="job-unloading">
+                        <input type="checkbox" id="job-unloading">
+                        <span>Unloading service required</span>
+                    </label>
+                </fieldset>
+
+                <fieldset class="fieldset">
+                    <legend class="fieldset-title">Schedule and price</legend>
+                    <div class="field-row">
+                        <div class="field">
+                            <label class="label" for="job-date">Delivery date</label>
+                            <input type="date" id="job-date" class="input" required>
+                        </div>
+                        <div class="field">
+                            <label class="label" for="job-price">Price (RM)</label>
+                            <input type="number" id="job-price" placeholder="850" class="input" min="1" step="any" inputmode="decimal" required>
+                            <a href="https://nbt-deliverycalc.netlify.app/" target="_blank" rel="noopener noreferrer" class="hint" style="color:var(--info);font-weight:600;text-decoration:none">
+                                <i class="ri-links-line"></i> Price guide
+                            </a>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fieldset">
+                    <legend class="fieldset-title">Photos and notes</legend>
+                    <div class="field-row">
+                        <div class="field">
+                            <label class="label" for="job-photo-1">Photo 1 (optional)</label>
+                            <input type="file" id="job-photo-1" accept="image/*" class="input">
+                        </div>
+                        <div class="field">
+                            <label class="label" for="job-photo-2">Photo 2 (optional)</label>
+                            <input type="file" id="job-photo-2" accept="image/*" class="input">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="job-remarks">Remarks (optional)</label>
+                        <input type="text" id="job-remarks" placeholder="e.g. Handle with care" class="input">
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="btn btn-primary btn-block">Publish job</button>
+            </form>
+        </div>
+
+        <!-- VIEW: RT REVIEW BIDS -->
+        <div id="view-rt-review-bids" class="view hidden">
+            <div class="back-row">
+                <button onclick="app.showView('rtHome')" class="back-btn" aria-label="Back to active jobs"><i class="ri-arrow-left-line"></i></button>
+                <h2 class="page-title">Bids</h2>
+            </div>
+            <!-- Bids are injected here -->
+            <div id="bids-container" class="stack"></div>
+        </div>
+
+        <!-- VIEW: CUSTOMER HOME -->
+        <div id="view-customer-home" class="view hidden">
+            <div class="page-head">
+                <div>
+                    <h2 class="page-title" id="customer-welcome">Welcome</h2>
+                    <p class="page-sub">Your orders and delivery status.</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-shrink:0">
+                    <button onclick="app.openCustomerNewJob()" class="btn btn-primary btn-sm"><i class="ri-add-line"></i> New order</button>
+                </div>
+            </div>
+            <div id="customer-jobs-container" class="stack"></div>
+        </div>
+
+        <!-- VIEW: CUSTOMER HISTORY (orders we have removed from the active list) -->
+        <div id="view-customer-history" class="view hidden">
+            <h2 class="page-title">History</h2>
+            <p class="page-sub">Past orders that are no longer in your active list. Pick a delivery month to narrow down.</p>
+            <div id="customer-hist-months" class="chips" aria-label="Choose delivery month"></div>
+            <div id="customer-history-container" class="stack"></div>
+        </div>
+
+        <!-- VIEW: CUSTOMER NEW JOB (draft sent to RT for approval) -->
+        <div id="view-customer-new-job" class="view hidden">
+            <div class="back-row">
+                <button onclick="app.showCustomerHome()" class="back-btn" aria-label="Back to my orders"><i class="ri-arrow-left-line"></i></button>
+                <h2 class="page-title" id="cj-title">New order</h2>
+            </div>
+
+            <form id="customer-job-form" class="panel form-stack" style="gap:20px">
+
+                <fieldset class="fieldset">
+                    <legend class="fieldset-title">Route</legend>
+                    <div class="field">
+                        <label class="label" for="cj-source">Pickup location</label>
+                        <input type="text" id="cj-source" placeholder="e.g. Petaling Jaya, SEL" class="input" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="cj-source-link">Pickup map link (optional)</label>
+                        <input type="url" id="cj-source-link" placeholder="https://maps.app.goo.gl/..." class="input">
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                        <!-- Shows the customer's saved primary address (hidden until one is saved) -->
+                        <p id="cj-primary-display" class="remarks" style="display:none">
+                            <b>Primary address:</b> <span id="cj-primary-text"></span>
+                        </p>
+                        <button type="button" id="cj-use-primary" class="btn btn-secondary btn-sm" style="display:none;align-self:flex-start" onclick="app.usePrimaryAddress()"><i class="ri-building-2-line"></i> Use my primary address</button>
+                        <label class="check" for="cj-save-primary" style="font-weight:400;font-size:.8125rem">
+                            <input type="checkbox" id="cj-save-primary">
+                            <span>Save this pickup as my primary address</span>
+                        </label>
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label class="label" for="cj-source-pic">Pickup person in charge (optional)</label>
+                            <input type="text" id="cj-source-pic" class="input" maxlength="80" placeholder="e.g. Mr Lim" autocomplete="off">
+                        </div>
+                        <div class="field">
+                            <label class="label" for="cj-source-phone">Pickup contact number (optional)</label>
+                            <input type="tel" id="cj-source-phone" class="input" inputmode="tel" minlength="7" maxlength="20" placeholder="012-345 6789" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="cj-dest">Drop-off location</label>
+                        <input type="text" id="cj-dest" placeholder="e.g. Johor Bahru, JHR" class="input" required>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="cj-dest-link">Drop-off map link (optional)</label>
+                        <input type="url" id="cj-dest-link" placeholder="https://maps.app.goo.gl/..." class="input">
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label class="label" for="cj-dest-pic">Drop-off person in charge (optional)</label>
+                            <input type="text" id="cj-dest-pic" class="input" maxlength="80" placeholder="e.g. Mr Lim" autocomplete="off">
+                        </div>
+                        <div class="field">
+                            <label class="label" for="cj-dest-phone">Drop-off contact number (optional)</label>
+                            <input type="tel" id="cj-dest-phone" class="input" inputmode="tel" minlength="7" maxlength="20" placeholder="012-345 6789" autocomplete="off">
+                        </div>
+                    </div>
+                    <!-- Extra drop-offs: empty (and invisible) unless the user adds one -->
+                    <div id="cj-extra-stops" class="stack" style="gap:12px"></div>
+                    <button type="button" id="cj-add-stop" class="btn btn-secondary btn-sm" style="align-self:flex-start" onclick="app.addStop('cj')"><i class="ri-add-line"></i> Add another drop-off</button>
+                </fieldset>
+
+                <fieldset class="fieldset">
+                    <legend class="fieldset-title">Load</legend>
+                    <div class="field-row">
+                        <div class="field" style="flex:2">
+                            <label class="label" for="cj-item">Item</label>
+                            <select id="cj-item" class="input" required>
+                                <option value="Jumbo Bags">Jumbo Bags</option>
+                                <option value="Drums">Drums</option>
+                                <option value="Pallets">Pallets</option>
+                                <option value="Pails (25kg)">Pails (25kg)</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                        <div class="field" style="flex:1">
+                            <label class="label" for="cj-qty">Quantity</label>
+                            <input type="number" id="cj-qty" class="input" min="1" step="1" inputmode="numeric" required>
+                        </div>
+                    </div>
+                    <div class="field" id="cj-item-other-wrap" style="display:none">
+                        <label class="label" for="cj-item-other">Others (please specify)</label>
+                        <input type="text" id="cj-item-other" class="input" maxlength="100" placeholder="e.g. IBC Tank, Steel Rolls">
+                    </div>
+                    <label class="check" for="cj-unloading">
+                        <input type="checkbox" id="cj-unloading">
+                        <span>Unloading service required</span>
+                    </label>
+                </fieldset>
+
+                <fieldset class="fieldset">
+                    <legend class="fieldset-title">Schedule and price</legend>
+                    <div class="field-row">
+                        <div class="field">
+                            <label class="label" for="cj-date">Delivery date</label>
+                            <input type="date" id="cj-date" class="input" required>
+                        </div>
+                        <div class="field">
+                            <label class="label" for="cj-price">Expected price (RM)</label>
+                            <input type="number" id="cj-price" placeholder="850" class="input" min="1" step="any" inputmode="decimal" required>
+                            <span class="hint">What you are willing to pay for this delivery.</span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fieldset">
+                    <legend class="fieldset-title">Photos and notes</legend>
+                    <div class="field-row">
+                        <div class="field">
+                            <label class="label" for="cj-photo-1">Photo 1 (optional)</label>
+                            <input type="file" id="cj-photo-1" accept="image/*" class="input">
+                        </div>
+                        <div class="field">
+                            <label class="label" for="cj-photo-2">Photo 2 (optional)</label>
+                            <input type="file" id="cj-photo-2" accept="image/*" class="input">
+                        </div>
+                    </div>
+                    <span class="hint" id="cj-photo-hint" style="display:none">Leave the photos empty to keep the current ones.</span>
+                    <div class="field">
+                        <label class="label" for="cj-remarks">Remarks (optional)</label>
+                        <input type="text" id="cj-remarks" placeholder="e.g. Handle with care" class="input">
+                    </div>
+                </fieldset>
+
+                <button type="submit" id="cj-submit" class="btn btn-primary btn-block">Place order</button>
+                <p class="hint" style="text-align:center">We will review your order and contact you on WhatsApp if we have any questions.</p>
+            </form>
+        </div>
+
+        <!-- VIEW: RT REVIEW CUSTOMER DRAFT -->
+        <div id="view-rt-review-draft" class="view hidden">
+            <div class="back-row">
+                <button onclick="app.showRtRequests()" class="back-btn" aria-label="Back to requests"><i class="ri-arrow-left-line"></i></button>
+                <h2 class="page-title">Review job</h2>
+            </div>
+            <div id="draft-review-container" class="stack"></div>
+        </div>
+
+        <!-- VIEW: TRANSPORTER DASHBOARD -->
+        <div id="view-transporter-home" class="view hidden">
+            <div>
+                <h2 class="page-title">Open jobs</h2>
+                <p class="page-sub">Accept at the posted price or send a counter-offer.</p>
+            </div>
+            <!-- Container for dynamic Transporter jobs -->
+            <div id="transporter-jobs-container" class="stack"></div>
+
+            <section class="activity">
+                <h3 class="section-title">Recently awarded</h3>
+                <p class="page-sub" style="margin-bottom:12px">Loads move fast. Check the board daily.</p>
+                <div id="recent-activity-container" class="stack" style="gap:10px"></div>
+            </section>
+        </div>
+
+        <!-- VIEW: TRANSPORTER MY JOBS -->
+        <div id="view-transporter-my-jobs" class="view hidden">
+            <div>
+                <h2 class="page-title">My assigned jobs</h2>
+                <p class="page-sub">Loads awarded to your company.</p>
+            </div>
+            <!-- Container for dynamic assigned jobs -->
+            <div id="my-jobs-container" class="stack"></div>
+        </div>
+
+        <!-- VIEW: TRANSPORTER HISTORY (assigned jobs that were removed from My jobs) -->
+        <div id="view-transporter-history" class="view hidden">
+            <div>
+                <h2 class="page-title">History</h2>
+                <p class="page-sub">Past jobs that are no longer in your active list. Pick a delivery month to narrow down.</p>
+            </div>
+            <div id="transporter-hist-months" class="chips" aria-label="Choose delivery month"></div>
+            <div id="transporter-history-container" class="stack"></div>
+        </div>
+
+        <!-- VIEW: COUNTER OFFER -->
+        <div id="view-counter-offer" class="view hidden">
+            <div class="back-row">
+                <button onclick="app.showView('transporterHome')" class="back-btn" aria-label="Back to open jobs"><i class="ri-arrow-left-line"></i></button>
+                <h2 class="page-title">Counter-offer</h2>
+            </div>
+
+            <form id="counter-offer-form" class="panel form-stack">
+                <input type="hidden" id="counter-job-id">
+
+                <div class="field">
+                    <label class="label" for="counter-price">Your price (RM)</label>
+                    <input type="number" id="counter-price" class="input" min="1" step="any" inputmode="decimal" required>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="counter-date">Delivery date</label>
+                    <input type="date" id="counter-date" class="input" required>
+                    <span class="hint">Must be within 3 days of the original date.</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Submit counter-offer</button>
+            </form>
+        </div>
     </main>
 
-    <div class="fab-wrap">
-      <button id="fab" class="fab" data-action="fab" aria-label="Add new"><span class="fab-plus">+</span><span class="fab-text">Add Item</span></button>
+    <!-- BOTTOM NAVIGATION -->
+    <nav id="bottom-nav" class="bottom-nav pb-safe hidden" aria-label="Main">
+        <ul id="nav-rt" class="tabbar hidden flex">
+            <li>
+                <button class="tab is-active" data-tab="rt" onclick="app.showRtJobs()">
+                    <i class="ri-list-check"></i><span>Jobs</span>
+                </button>
+            </li>
+            <li>
+                <button class="tab" data-tab="requests" onclick="app.showRtRequests()">
+                    <span class="tab-icon"><i class="ri-inbox-line"></i><span id="requests-badge" class="tab-badge hidden">0</span></span><span>Requests</span>
+                </button>
+            </li>
+            <li>
+                <button class="tab" data-tab="transporters" onclick="app.showRtTransporters()">
+                    <i class="ri-truck-line"></i><span>Transporters</span>
+                </button>
+            </li>
+            <li>
+                <button class="tab" data-tab="history" onclick="app.showRtHistory()">
+                    <i class="ri-history-line"></i><span>History</span>
+                </button>
+            </li>
+        </ul>
+        <ul id="nav-transporter" class="tabbar hidden flex">
+            <li>
+                <button class="tab is-active" data-tab="board" onclick="app.showTransporterBoard()">
+                    <i class="ri-search-eye-line"></i><span>Job board</span>
+                </button>
+            </li>
+            <li>
+                <button class="tab" data-tab="myjobs" onclick="app.showMyJobs()">
+                    <i class="ri-truck-line"></i><span>My jobs</span>
+                </button>
+            </li>
+            <li>
+                <button class="tab" data-tab="myhistory" onclick="app.showTransporterHistory()">
+                    <i class="ri-history-line"></i><span>History</span>
+                </button>
+            </li>
+        </ul>
+        <ul id="nav-customer" class="tabbar hidden flex">
+            <li>
+                <button class="tab is-active" data-tab="orders" onclick="app.showCustomerHome()">
+                    <i class="ri-list-check"></i><span>Orders</span>
+                </button>
+            </li>
+            <li>
+                <button class="tab" data-tab="custhistory" onclick="app.showCustomerHistory()">
+                    <i class="ri-history-line"></i><span>History</span>
+                </button>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- ORDER CONFIRMATION (customer checks the summary before anything is sent) -->
+    <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="modal-card">
+            <h2 class="page-title" id="confirm-title">Check your order</h2>
+            <p class="page-sub">Please make sure everything is correct before you confirm.</p>
+            <dl id="confirm-body" class="confirm-list"></dl>
+            <div class="actions-wide" style="margin-top:18px">
+                <button type="button" id="confirm-back" class="btn btn-secondary" onclick="app.closeConfirm()">Go back</button>
+                <button type="button" id="cj-confirm-btn" class="btn btn-go" onclick="app.submitCustomerJob()">Confirm order</button>
+            </div>
+        </div>
     </div>
 
-    <nav class="bottom-nav" data-name="Stowhive">
-      <button class="nav-btn active" data-action="tab" data-tab="home">
-        <span class="nav-ico" data-ic="home"></span><span class="nl" data-i18n="Today">Today</span>
-      </button>
-      <button class="nav-btn" data-action="tab" data-tab="notes">
-        <span class="nav-ico" data-ic="doc"></span><span class="nl" data-i18n="Notes">Notes</span>
-      </button>
-      <button class="nav-btn" data-action="tab" data-tab="renewals">
-        <span class="nav-ico" data-ic="bell"></span><span class="nl" data-i18n="Bills & Dates">Bills &amp; Dates</span>
-      </button>
-      <button class="nav-btn nav-more-only" data-action="tab" data-tab="assets">
-        <span class="nav-ico" data-ic="box"></span><span class="nl" data-i18n="My Items">My Items</span>
-      </button>
-      <button class="nav-btn nav-more-only" data-action="tab" data-tab="budget">
-        <span class="nav-ico" data-ic="wallet"></span><span class="nl" data-i18n="Daily Budget">Daily Budget</span>
-      </button>
-      <button class="nav-btn nav-more" data-action="more" aria-label="More">
-        <span class="nav-ico" data-ic="more"></span><span class="nl" data-i18n="More">More</span>
-      </button>
-      <button type="button" class="side-acct" data-action="account" aria-label="Account and settings">
-        <span class="sa-av" id="sa-av">?</span>
-        <span class="sa-tx"><b id="sa-name">Not signed in</b><small id="sa-sub">Tap to sign in and sync</small></span>
-        <span class="sa-gear" aria-hidden="true">&#9881;</span>
-      </button>
-    </nav>
-  </div>
+    <!-- GENERIC CONFIRM DIALOG (replaces the browser's own confirm() box; filled in by ui.confirm) -->
+    <div id="dialog-modal" class="modal modal-top hidden" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+        <div class="modal-card dialog-card">
+            <h2 class="page-title" id="dialog-title"></h2>
+            <div class="dialog-text" id="dialog-text"></div>
+            <div class="actions-wide">
+                <button type="button" id="dialog-cancel" class="btn btn-secondary">Go back</button>
+                <button type="button" id="dialog-ok" class="btn btn-go">Confirm</button>
+            </div>
+        </div>
+    </div>
 
-  <div id="modal-root"></div>
-  <div id="toast" role="status"></div>
+    <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-  <script src="lang.js"></script>
-  <script src="ui-kit.js"></script>
-  <script src="app.js"></script>
+    <script src="lang.js"></script>
+    <script>
+    // Highlight the current language in the EN | BM switch (lang.js reloads the page on every switch).
+    (function () {
+        var seg = document.getElementById('lang-seg');
+        if (seg && window.I18N) seg.dataset.current = window.I18N.lang() === 'ms' ? 'bm' : 'en';
+    })();
+    </script>
+    <script src="app.js"></script>
 </body>
 </html>
